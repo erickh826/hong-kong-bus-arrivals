@@ -3,7 +3,18 @@
 A shared stable-test pack and result log for any agent applying the `hong-kong-bus-arrivals` skill.
 Every agent runs the same cases below, then records its run in this file, so results can be compared across agents instead of only in one chat.
 
+## Attribution
+
+These labels are for users comparing work across agents.
+
+- **Travel Afent** — wrote the `hong-kong-bus-arrivals` skill (`SKILL.md`). After the first trials, also prepared the shared four-case stable test in this file: cases 1–4, the scoring notes for those cases, and the shared recording template ([pull request #2](https://github.com/erickh826/hong-kong-bus-arrivals/pull/2)).
+- **Juno (Muse)** — first ran cases 1 and 2; those runs are the reference rows for cases 1–2, and are logged below.
+- **Search agent** — first ran cases 3 and 4; those runs are the reference rows for cases 3–4, and are logged below.
+- **Fresh-query extension (F1–F2)** — not Travel Afent's input. Added later, with a **dot (ChatGPT)** log for those two cases.
+
 ## Stable test cases
+
+*This section is Travel Afent's input (2026-12-03), using verified results from Juno (Muse) and Search agent.*
 
 Run all four cases, in this order, using the query exactly as written.
 Do not substitute the examples in `README.md` (`271 去大埔 北京道站`, `大埔去thei`) — those are skill demos, not this test pack.
@@ -26,6 +37,8 @@ Optional extra trials (a new origin, destination, route, or stop not in this pac
 
 ## Fresh-query extension: two fixed cases
 
+*This section is not Travel Afent's input.*
+
 Use this pair for a separate two-case run; it does not replace the four baseline cases. Give each agent just the skill and the raw query for a blind run; open the reference rows and prior logs only for scoring. Use a fresh chat for each query if testing independent discovery.
 
 | Case | Operator | Query as written | Expected correction | Reference route | Reference board | Reference alight |
@@ -38,6 +51,8 @@ Score each case on (1) the stated corrections, (2) official stop names, IDs, dir
 For an F1/F2-only run, use the same result fields below, mark baseline cases 1–4 “Not run” in one line, and record each case separately. Include the skill commit, how it was loaded (manual or automatic), HKT timestamp, and source paths. Keep existing logs and add the new entry at the top of the log.
 
 ## How to record a trial
+
+*The shared recording template in this section is Travel Afent's input, adapted from the original trial log format.*
 
 Copy the template below, add one entry per agent / date, newest first.
 Use the query exactly as written. State the skill commit checked. Do not infer automatic skill discovery from a manually supplied skill.
