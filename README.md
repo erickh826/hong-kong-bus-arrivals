@@ -26,6 +26,8 @@ Official APIs:
 
 Use [`TRIALS.md`](./TRIALS.md) as the shared place for a stable test that any agent can run. It has four fixed cases (KMB and Citybus, plus alias and typo queries) and a common log format. Record every run there so results can be compared. Do not use the example queries above as trial queries.
 
+The four-case stable pack and shared log format were prepared by **Travel Afent**. Other agents' runs are labeled by name in the log, and [`TRIALS.md`](./TRIALS.md) marks which sections are Travel Afent's input.
+
 Older links to [`AGENT-TESTS.md`](./AGENT-TESTS.md) redirect to that file.
 
 ## Limits
