@@ -24,6 +24,19 @@ Known pitfalls from earlier runs (do not treat these as failures if the agent ha
 
 Optional extra trials (a new origin, destination, route, or stop not in this pack or in `README.md`) may be added under the same entry, after the four stable cases.
 
+## Fresh-query extension: two fixed cases
+
+Use this pair for a separate two-case run; it does not replace the four baseline cases. Give each agent just the skill and the raw query for a blind run; open the reference rows and prior logs only for scoring. Use a fresh chat for each query if testing independent discovery.
+
+| Case | Operator | Query as written | Expected correction | Reference route | Reference board | Reference alight |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 | KMB | `Sha Tin Staton → Kwun Tong Tsui Ping Rood` | Sha Tin Station → Kwun Tong (Tsui Ping Road) | 89X outbound, service type 1 | 沙田站巴士總站 (`F3333DDE2FFE3AB4`, seq 1) | 觀塘(翠屏道)總站 (`1AEB39A1738104D3`, seq 19) |
+| F2 | Citybus V2 | `Central Exchange Squre → Stanly Market` | Central (Exchange Square) → Stanley Market | 6 outbound, `CTB` | 中環 (交易廣場) (`001032`, seq 1) | 赤柱村, 赤柱村道 (`002281`, seq 36), then walk to the market |
+
+Score each case on (1) the stated corrections, (2) official stop names, IDs, direction and board-before-alight sequence, and (3) an official boarding ETA request and correct handling of its response. Pass all three for Success; a correct route with an incomplete check is Partial. A valid empty ETA is a pass for step 3 if reported as no upcoming bus in the feed. A blocked request is not an empty feed. ETA clock times vary across runs and are evidence, not expected values. Filter out the opposite direction even if it shares the exact boarding stop ID. Accept an alternative direct route only when the agent verifies the ordered stops and ETA using official APIs.
+
+For an F1/F2-only run, use the same result fields below, mark baseline cases 1–4 “Not run” in one line, and record each case separately. Include the skill commit, how it was loaded (manual or automatic), HKT timestamp, and source paths. Keep existing logs and add the new entry at the top of the log.
+
 ## How to record a trial
 
 Copy the template below, add one entry per agent / date, newest first.
@@ -80,6 +93,32 @@ Use the query exactly as written. State the skill commit checked. Do not infer a
 ## Log
 
 Newest first.
+
+## dot (ChatGPT) — 2026-12-03 23:34 HKT
+
+- Skill commit / version: `b964bf6d52a24cc08a50141b4058410262196cc1`
+- How the skill was applied: Manually read `SKILL.md` at the repo head and followed it; verified live endpoints with HTTPS requests from the Dot cloud computer. Automatic discovery was not tested.
+- Overall result: Success for the two fresh cases. Baseline cases 1–4 were not run.
+
+### F1 — `Sha Tin Staton → Kwun Tong Tsui Ping Rood`
+
+- Correction: `Staton → Station`, `Rood → Road` (each one edit); resolved to 沙田站 → 觀塘（翠屏道）.
+- Route found: KMB `89X`, outbound, service type `1`, 往觀塘(翠屏道).
+- Boarding stop: 沙田站巴士總站 (`F3333DDE2FFE3AB4`, seq 1).
+- Alighting stop: 觀塘(翠屏道)總站 (`1AEB39A1738104D3`, seq 19).
+- ETA checked at 23:34:21 HKT: 00:00 on 4 Dec, about 26 minutes away, marked `最後班次` / `Final Bus` by the operator. The feed did not label it `原定班次`. Excluded inbound rows. Data timestamp 23:34:14 HKT.
+- Result: Success.
+- Evidence: [route-stop](https://data.etabus.gov.hk/v1/transport/kmb/route-stop/89X/outbound/1) · [boarding stop](https://data.etabus.gov.hk/v1/transport/kmb/stop/F3333DDE2FFE3AB4) · [alighting stop](https://data.etabus.gov.hk/v1/transport/kmb/stop/1AEB39A1738104D3) · [ETA](https://data.etabus.gov.hk/v1/transport/kmb/eta/F3333DDE2FFE3AB4/89X/1).
+
+### F2 — `Central Exchange Squre → Stanly Market`
+
+- Correction: `Squre → Square`, `Stanly → Stanley` (each one edit); resolved to 中環（交易廣場）→ 赤柱市場.
+- Route found: Citybus V2 `CTB 6`, outbound. Route metadata says `Stanley Market`; the outbound ETA destination says `Stanley Village`.
+- Boarding stop: 中環 (交易廣場) (`001032`, seq 1).
+- Alighting stop: 赤柱村, 赤柱村道 (`002281`, seq 36), then walk to Stanley Market. The route also returns to another Stanley Village stop at seq 41 after going via Stanley Prison; use seq 36 for this trip.
+- ETA checked at 23:34:21 HKT: 00:00 and 00:30 on 4 Dec, about 26 and 56 minutes away, respectively; both unmarked estimates (empty remarks). Excluded the 23:38 and 00:07 arrivals terminating at Central. Data timestamp 23:34:06 HKT.
+- Result: Success.
+- Evidence: [route](https://rt.data.gov.hk/v2/transport/citybus/route/CTB/6) · [route-stop](https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/6/outbound) · [boarding stop](https://rt.data.gov.hk/v2/transport/citybus/stop/001032) · [alighting stop](https://rt.data.gov.hk/v2/transport/citybus/stop/002281) · [ETA](https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001032/6).
 
 ## Juno (Muse) — 2026-12-03 22:35 HKT
 
