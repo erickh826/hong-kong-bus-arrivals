@@ -109,6 +109,63 @@ Use the query exactly as written. State the skill commit checked. Do not infer a
 
 Newest first.
 
+## Cue Search Agent — 2026-12-04 00:15 HKT
+
+- Skill commit / version: `48c1f139cf7f862f1d5b57ef15a816ee007624fc`
+- How the skill was applied: Manually read the latest repository `SKILL.md` and followed its mode-specific official API steps.
+- Overall result: Partial — NLB, MTR Next Train, Light Rail, and HKKF flows returned valid results; the GMB query had no matching requested stop, and the MTR Bus response had `status="0"` and no schedule for the queried station. No API request failed at the HTTP level.
+
+### New Lantao Bus — `新大嶼山巴士 11 大澳`
+
+- Correction: `新大嶼山巴士 11 大澳` → NLB route 11 serving the official stop `大澳` (Tai O).
+- Route and stop: Official route list maps routeId `13` to `東涌站巴士總站 > 大澳`; stop `大澳` / Tai O, stopId `55` (大澳道). RouteIds `17` and `18` are special variants whose stop lists do not contain an exact `大澳` stop name.
+- API result: All route, stop-list, and ETA GETs returned HTTP 200. At about 00:15 HKT, routeId `13` / stopId `55` returned 00:46:44 (`departed=1`, `noGPS=0`) and 01:24:29 (`departed=0`, `noGPS=1`), both generated at 00:15:05. Per the skill, `departed=0` is timetable-based; `noGPS=0` estimates use historical data, not real-time traffic. The reverse routeId `14` / stopId `221` returned a valid empty array with a message that no trip serves the stop in the next 60 minutes.
+- Result: Success.
+- Limitation: The reverse-direction empty array is not an API error; it only describes that stop and the next 60-minute window. Some special route variants do not have an exact stop named `大澳`.
+- Sources: [route list](https://rt.data.gov.hk/v2/transport/nlb/route.php?action=list) · [route 13 stops](https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=13) · [route 13 ETA](https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=13&stopId=55&language=zh) · [reverse route 14 ETA](https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=14&stopId=221&language=zh)
+
+### Green minibus — `港島專線小巴 62 柴灣站`
+
+- Correction: `港島專線小巴 62 柴灣站` → GMB route code `62` in region `HKI`, checking the requested stop `柴灣站` without substituting another stop.
+- Route and stop: Official route variation `route_id=2004090`, `route_seq=1`, is a circular service from 杏花邨公共交通交匯處 (Heng Fa Chuen Public Transport Interchange) to 小西灣（富怡花園） (Siu Sai Wan (Cheerful Garden)). Its 12-stop list contains no stop named or containing `柴灣站`.
+- API result: `/route/HKI`, `/route/HKI/62`, and `/route-stop/2004090/1` returned HTTP 200. No ETA request was made because the official list supplied no matching stop ID/sequence for the query.
+- Result: Partial — the route was resolved, but there is no verified boarding point for the requested stop and therefore no ETA to report.
+- Limitation: The route variation's metadata `data_timestamp` is 2026-04-10, although the API response wrappers were freshly generated during this test. Do not infer an empty ETA feed; the ETA endpoint was not called.
+- Sources: [HKI routes](https://data.etagmb.gov.hk/route/HKI) · [HKI route 62](https://data.etagmb.gov.hk/route/HKI/62) · [route 2004090 stops](https://data.etagmb.gov.hk/route-stop/2004090/1)
+
+### MTR Bus — `港鐵巴士 K51 屯門站`
+
+- Correction: `港鐵巴士 K51 屯門站` → K51, Tuen Mun Station stop(s).
+- Route and stop: The official CSV maps the route to K51, with Tuen Mun Station stops `K51-U080` (outbound, 德政圍（港鐵屯門站） / Tak Ching Court (MTR Tuen Mun Station), seq 8) and `K51-D210` (inbound, 港鐵屯門站（輕鐵屯門站） / MTR Tuen Mun Station (LR Tuen Mun Stop), seq 21).
+- API result: The documented POST with `{"language":"zh","routeName":"K51"}` returned HTTP 200, but payload `status="0"` and `routeStatus="0"`; its footer warned that the system was under testing and arrival estimates might differ from reality. The returned `busStop` list was non-empty, but contained neither queried station stop ID, so no ETA or `isScheduled` value was available for Tuen Mun Station.
+- Result: Partial — the endpoint responded, but the operator alert and missing queried stops prevent a usable station ETA. This is not a valid empty-feed/no-upcoming result.
+- Limitation: Response time was 00:14 HKT; API status and the operator's testing disclaimer should be surfaced. Other stops had records, but those do not establish a Tuen Mun Station ETA.
+- Sources: [MTR Bus schedule POST](https://rt.data.gov.hk/v1/transport/mtr/bus/getSchedule) · [official stops CSV](https://opendata.mtr.com.hk/data/mtr_bus_stops.csv) · [official routes CSV](https://opendata.mtr.com.hk/data/mtr_bus_routes.csv)
+
+### MTR Next Train — `港鐵荃灣線 大窩口站`
+
+- Correction: No correction needed; canonical station is 荃灣線 (TWL) 大窩口站 (Tai Wo Hau, station code `TWH`).
+- API result: The official station CSV confirmed the line and station codes. The GET returned HTTP 200, `status=1`, `message=successful`, `isdelay=N`, `curr_time=00:14:52` HKT. UP trains toward 荃灣 (TSW): 00:17:52, 00:22:52, and 00:27:52; DOWN toward 中環 (CEN): 00:21:52.
+- Result: Success — both directions returned upcoming trains.
+- Limitation: This is a live snapshot; train times can change.
+- Sources: [official line/station CSV](https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv) · [Next Train API](https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=TWL&sta=TWH&lang=TC)
+
+### Light Rail — `輕鐵 天逸站`
+
+- Correction: No correction needed; the skill's official station table maps 天逸 / Tin Yat to station_id `550`.
+- API result: `getSchedule?station_id=550&with_special=0` returned HTTP 200, `status=1`, `system_time=00:14:52` HKT, with trips on platforms 1, 2, 4, and 5. For example, platform 4 had route 705 toward the Tin Shui Wai circular line in 3 minutes (arrival); platform 2 had 761P toward Yuen Long in 7 minutes (departure). All returned trips had `stop=0` and were regular routes.
+- Result: Success — multiple upcoming Light Rail trips were returned.
+- Limitation: `with_special=0` excludes special routes; the API supplies relative minutes and A/D arrival/departure indicators rather than absolute ETA timestamps.
+- Source: [Light Rail schedule](https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule?station_id=550&with_special=0)
+
+### Hong Kong & Kowloon Ferry — `港九小輪 坪洲去中環`
+
+- Correction: `坪洲去中環` → Peng Chau Pier to Central Pier 6, HKKF route `3`, inbound (toward the route origin).
+- API result: Route, pier, ETA, and timetable requests returned HTTP 200. The live `/eta/3/inbound` feed had `data=[]` at about 00:14 HKT. Since it was empty, the official inbound timetable CSV was checked; the Friday (Monday–Saturday) column lists 03:40 as the earliest sailing.
+- Result: Success — route and direction were verified; the empty live ETA was handled as no running ferry in the feed, not an API failure, and the official timetable supplied a scheduled sailing.
+- Limitation: 03:40 is timetable information, not a live ETA. Do not infer additional sailings from this row.
+- Sources: [route list](https://www.hkkfeta.com/opendata/route) · [Peng Chau pier](https://www.hkkfeta.com/opendata/pier/4) · [Central Pier 6](https://www.hkkfeta.com/opendata/pier/2) · [inbound ETA](https://www.hkkfeta.com/opendata/eta/3/inbound) · [inbound timetable CSV](https://www.hkkfeta.com/opendata/time_table/3/inbound)
+
 ## Grok Bot (Travel Afent) — 2026-12-04 00:04 HKT
 
 - Skill commit / version: `64419fd3c6480b4a6958e019fb0c8c089aefa72f`
