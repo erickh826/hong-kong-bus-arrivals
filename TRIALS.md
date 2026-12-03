@@ -109,6 +109,72 @@ Use the query exactly as written. State the skill commit checked. Do not infer a
 
 Newest first.
 
+## Grok Bot (Travel Afent) — 2026-12-04 00:04 HKT
+
+- Skill commit / version: `64419fd3c6480b4a6958e019fb0c8c089aefa72f`
+- How the skill was applied: Manual application of `SKILL.md` from the repo (this is a deliberate test run, not automatic discovery).
+- Overall result: Success
+
+### Case 1 — `鑽石山去科大`
+
+- Correction: `鑽石山 → 鑽石山站`, `科大 → 香港科技大學`
+- Route found: KMB `91M`, inbound, service type `1`, 往寶林 (Po Lam)
+- Boarding stop: 鑽石山站巴士總站 (`53889000AA9C33E2`, seq 1)
+- Alighting stop: 香港科技大學(北) (`B3E60EE895DBBF06`, seq 17)
+- Live ETA checked at: 2026-12-04 00:04:40 HKT — inbound 往寶林 at 00:10:00, about 5 minutes away, marked `最後班次` / Final Bus; the feed did not label it `原定班次`. Data timestamp 00:04:14 HKT. Excluded outbound rows at the same terminus (dest 鑽石山站): 00:05:09 live estimate, and 00:33:05 marked `最後班次`.
+- Result: Success
+- Notes / issues: `291P` appears in the route list only as 香港科技大學(南) → 旺角; inbound `route-stop` is empty (HTTP 200, `data: []`), so it was discarded after that check, not from the route list alone. `91P` outbound does run 鑽石山站巴士總站 → 香港科技大學, but its ETA row had no `eta` value (no upcoming trip in the feed), so the usable late-night option is `91M`.
+
+### Case 2 — `金鐘去港大`
+
+- Correction: `港大 → 香港大學`
+- Route found: Citybus V2 `23`, outbound, 往蒲飛路 (Pokfield Road)
+- Boarding stop: 金鐘 - 太古廣場, 金鐘道 (`001140`, seq 15)
+- Alighting stop: 香港大學東閘, 般咸道 (`001012`, seq 25; next stop is 香港大學西閘, 薄扶林道, `001116`, seq 26)
+- Live ETA checked at: 2026-12-04 00:04:43 HKT — 00:18:06, about 13 minutes away, dest 蒲飛路, live estimate (empty remark). Only one upcoming trip in the feed. Data timestamp 00:04:03 HKT.
+- Result: Success
+- Notes / issues: Citybus route-list destinations do not name HKU — HKU is an intermediate stop, so the route was found via `route-stop`. No V1 Citybus/NWFB path was used.
+
+### Case 3 — `Yau Ma Tee → Tsim Sha Tsuii`
+
+- Correction: `Yau Ma Tee → Yau Ma Tei`, `Tsim Sha Tsuii → Tsim Sha Tsui` (each edit distance 1)
+- Route found: KMB `1A`, outbound, service type `1`, 往尖沙咀碼頭 (Star Ferry)
+- Boarding stop: 油麻地長樂街 (`5241470E37FA628F`, seq 30)
+- Alighting stop: 尖沙咀碼頭,海港城 (`DCFF4041D0C0ACF8`, seq 35)
+- Live ETA checked at: 2026-12-04 00:04:44 HKT — 00:23:03, about 18 minutes away, dest 尖沙咀碼頭, marked `最後班次` / Final Bus; the feed did not label it `原定班次`. Data timestamp 00:04:43 HKT.
+- Result: Success
+- Notes / issues: Board-before-alight sequence confirmed on outbound `route-stop` (seq 30 then 35). This late-night feed returned only the last departure.
+
+### Case 4 — `Kenndy Town → North Point Ferry Pier`
+
+- Correction: `Kenndy Town → Kennedy Town` (edit distance 1); destination already 北角碼頭 / North Point Ferry Pier
+- Route found: Citybus V2 `10`, outbound, 往北角碼頭 (North Point Ferry Pier)
+- Boarding stop: 堅尼地城 (`001152`, seq 1)
+- Alighting stop: 北角碼頭 (`001249`, seq 38)
+- Live ETA checked at: 2026-12-04 00:04:45 HKT — outbound 往北角碼頭 at 00:15:00 and 00:40:00, about 10 and 35 minutes away, both live estimates (empty remarks). Excluded inbound arrivals at the same stop (dest 堅尼地城): 00:14:05 and 00:38:11, both live estimates. Data timestamp 00:04:02 HKT.
+- Result: Success
+- Notes / issues: Stop `001152` is served both ways; opposite-direction ETAs were filtered even though they share the boarding stop ID. No V1 path was used.
+
+### F1 — `Sha Tin Staton → Kwun Tong Tsui Ping Rood`
+
+- Correction: `Staton → Station`, `Rood → Road` (each edit distance 1); resolved to 沙田站 → 觀塘(翠屏道) / Sha Tin Station → Kwun Tong (Tsui Ping Road)
+- Route found: KMB `89X`, outbound, service type `1`, 往觀塘(翠屏道)
+- Boarding stop: 沙田站巴士總站 (`F3333DDE2FFE3AB4`, seq 1)
+- Alighting stop: 觀塘(翠屏道)總站 (`1AEB39A1738104D3`, seq 19)
+- Live ETA checked at: 2026-12-04 00:04:46 HKT — outbound 往觀塘(翠屏道) has no `eta` value; official remark `最後班次已過` / The final bus has departed from this stop. This is not a blocked request (HTTP 200). Treated as no upcoming outbound bus in the feed. Excluded inbound rows at the same terminus (dest 沙田站): 00:07:27 live estimate, and 00:39:42 marked `最後班次`. Data timestamp 00:04:43 HKT.
+- Result: Success
+- Notes / issues: Ordered stops match the reference. The late-night outbound service has already finished; inbound arrivals must not be offered for this direction.
+
+### F2 — `Central Exchange Squre → Stanly Market`
+
+- Correction: `Squre → Square`, `Stanly → Stanley` (each edit distance 1); resolved to 中環 (交易廣場) → 赤柱市場 / Central (Exchange Square) → Stanley Market
+- Route found: Citybus V2 `CTB 6`, outbound. Route metadata dest is 赤柱市場 / Stanley Market; the outbound ETA dest says 赤柱村 / Stanley Village.
+- Boarding stop: 中環 (交易廣場) (`001032`, seq 1)
+- Alighting stop: 赤柱村, 赤柱村道 (`002281`, seq 36), then walk to Stanley Market. The route continues via 赤柱監獄 and returns to another 赤柱村 stop at seq 41 (`002277`); use seq 36 for this trip.
+- Live ETA checked at: 2026-12-04 00:04:47 HKT — outbound 往赤柱村 at 00:30:00 and 01:00:00, about 25 and 55 minutes away, both live estimates (empty remarks). Excluded inbound arrivals terminating at 中環(交易廣場) even though they share stop ID `001032`: 00:06:09 and 00:36:03, both live estimates. Data timestamp 00:04:07 HKT.
+- Result: Success
+- Notes / issues: Opposite-direction ETAs were filtered at the shared terminus stop ID, as the F2 scoring note requires. No V1 path was used.
+
 ## dot (ChatGPT) — 2026-12-03 23:34 HKT
 
 - Skill commit / version: `b964bf6d52a24cc08a50141b4058410262196cc1`
