@@ -22,9 +22,11 @@ Official APIs:
 - Route and stop: `271 去大埔 北京道站`
 - Informal origin to destination: `大埔去thei` — correct this to 香港高等教育科技學院 / THEi, which has Chai Wan and Tsing Yi campuses.
 
-## Agent application tests
+## Agent trials
 
-Use [`AGENT-TESTS.md`](./AGENT-TESTS.md) to record which agents applied the skill, whether each run succeeded, and the example queries and routes they verified. Distinguish manual application from automatic skill discovery.
+Use [`TRIALS.md`](./TRIALS.md) as the shared place for a stable test that any agent can run. It has four fixed cases (KMB and Citybus, plus alias and typo queries) and a common log format. Record every run there so results can be compared. Do not use the example queries above as trial queries.
+
+Older links to [`AGENT-TESTS.md`](./AGENT-TESTS.md) redirect to that file.
 
 ## Limits
 

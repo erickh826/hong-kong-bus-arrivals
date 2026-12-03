@@ -124,3 +124,7 @@ These APIs cover routes, stops, and estimated arrivals (ETA roughly every minute
 They also do not cover minibuses, MTR, or ferries. If the official last-mile option is a minibus, say that it is outside these APIs.
 
 If there is no ETA, say that plainly (the stop may not be served in that direction, or there may be no upcoming bus in the feed).
+
+## Record a trial
+
+If you are trialling this skill for comparison across agents, run the stable test pack in the repository's `TRIALS.md` and append your result there. Do not use the example queries in this skill or in `README.md` as trial queries.
