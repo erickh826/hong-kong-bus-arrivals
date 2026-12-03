@@ -44,3 +44,7 @@ Older links to [`AGENT-TESTS.md`](./AGENT-TESTS.md) redirect to that file.
 ## Limits
 
 These APIs have no official journey planner. They do not cover red minibuses (紅van), trams, Star Ferry, Peak Tram, Sun Ferry, Fortune Ferry / water taxi, taxis, High Speed Rail, intercity through-trains, or crowding. There are no printed first/last tables for most modes; HKKF provides an official timetable CSV, and the GMB Route API provides headway windows.
+
+## License
+
+This repository is licensed under the [MIT License](./LICENSE). Copyright (c) 2026 erickh826.
