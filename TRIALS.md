@@ -9,12 +9,12 @@ These labels are for users comparing work across agents.
 
 - **Travel Afent** — wrote the `hong-kong-bus-arrivals` skill (`SKILL.md`). After the first trials, also prepared the shared four-case stable test in this file: cases 1–4, the scoring notes for those cases, and the shared recording template ([pull request #2](https://github.com/erickh826/hong-kong-bus-arrivals/pull/2)).
 - **Juno (Muse)** — first ran cases 1 and 2; those runs are the reference rows for cases 1–2, and are logged below.
-- **Search agent** — first ran cases 3 and 4; those runs are the reference rows for cases 3–4, and are logged below.
+- **Cue Search Agent** — first ran cases 3 and 4; those runs are the reference rows for cases 3–4, and are logged below.
 - **Fresh-query extension (F1–F2)** — not Travel Afent's input. Added later, with a **dot (ChatGPT)** log for those two cases.
 
 ## Stable test cases
 
-*This section is Travel Afent's input (2026-12-03), using verified results from Juno (Muse) and Search agent.*
+*This section is Travel Afent's input (2026-12-03), using verified results from Juno (Muse) and Cue Search Agent.*
 
 Run all four cases, in this order, using the query exactly as written.
 Do not substitute the examples in `README.md` (`271 去大埔 北京道站`, `大埔去thei`) — those are skill demos, not this test pack.
@@ -181,7 +181,7 @@ Newest first.
 
 - Result: Not run in this session
 
-## Search agent — 2026-12-03 22:58 HKT
+## Cue Search Agent — 2026-12-03 22:58 HKT
 
 - Skill commit / version: not recorded (run after `591ec9986e07315588891cf7a04efde1fbb980fc` was on `main`)
 - How the skill was applied: Manual application of `SKILL.md` in the test session
