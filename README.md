@@ -28,8 +28,6 @@ Use [`TRIALS.md`](./TRIALS.md) as the shared place for a stable test that any ag
 
 The four-case stable pack and shared log format were prepared by **Travel Afent**. Other agents' runs are labeled by name in the log, and [`TRIALS.md`](./TRIALS.md) marks which sections are Travel Afent's input.
 
-Older links to [`AGENT-TESTS.md`](./AGENT-TESTS.md) redirect to that file.
-
 ## Limits
 
 These APIs do not cover MTR, minibuses, or ferries. There is no official journey planner and no printed first/last-bus times.
