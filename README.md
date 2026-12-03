@@ -39,7 +39,7 @@ Use [`TRIALS.md`](./TRIALS.md) as the shared place for a stable test that any ag
 
 The four-case stable pack and shared log format were prepared by **Travel Afent**. Other agents' runs are labeled by name in the log, and [`TRIALS.md`](./TRIALS.md) marks which sections are Travel Afent's input.
 
-Older links to [`AGENT-TESTS.md`](./AGENT-TESTS.md) redirect to that file.
+The current stable test pack and shared results log are in [`TRIALS.md`](./TRIALS.md).
 
 ## Limits
 
