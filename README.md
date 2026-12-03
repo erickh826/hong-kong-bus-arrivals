@@ -22,6 +22,10 @@ Official APIs:
 - Route and stop: `271 去大埔 北京道站`
 - Informal origin to destination: `大埔去thei` — correct this to 香港高等教育科技學院 / THEi, which has Chai Wan and Tsing Yi campuses.
 
+## Agent application tests
+
+Use [`AGENT-TESTS.md`](./AGENT-TESTS.md) to record which agents applied the skill, whether each run succeeded, and the example queries and routes they verified. Distinguish manual application from automatic skill discovery.
+
 ## Limits
 
 These APIs do not cover MTR, minibuses, or ferries. There is no official journey planner and no printed first/last-bus times.
