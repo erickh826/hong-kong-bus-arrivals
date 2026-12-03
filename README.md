@@ -1,6 +1,8 @@
-# Hong Kong bus arrivals
+# Hong Kong transport arrivals
 
-A reusable agent skill for looking up Hong Kong franchised-bus arrivals and informal place-to-place queries on KMB (九巴), LWB (龍運), and Citybus (城巴, including former NWFB). A fuzzy query-correction step runs first, so abbreviated, mixed-language, or typo-prone place names are normalized before any API lookup.
+A reusable agent skill for looking up live Hong Kong arrivals and informal place-to-place queries on KMB (九巴), LWB (龍運), Citybus (城巴, including former NWFB), New Lantao Bus (新大嶼山巴士), MTR Bus / Feeder Bus (港鐵巴士／接駁巴士), green minibus (專線小巴), MTR and Airport Express, Light Rail (輕鐵), and Hong Kong & Kowloon Ferry (港九小輪). A fuzzy query-correction step runs first, so abbreviated, mixed-language, or typo-prone place names are normalized before any API lookup.
+
+Copy this skill as skill id `hong-kong-bus-arrivals`.
 
 ## Status
 
@@ -16,11 +18,20 @@ Official APIs:
 
 - KMB / LWB: https://data.etabus.gov.hk
 - Citybus V2: https://rt.data.gov.hk/v2/transport/citybus/ — always use `company_id` `CTB`. Do not use the discontinued V1 Citybus/NWFB paths.
+- New Lantao Bus V2: https://rt.data.gov.hk/v2/transport/nlb/ — do not use discontinued NLB V1.
+- Green minibus: https://data.etagmb.gov.hk — all green minibus routes; red minibuses are out of scope.
+- MTR Bus / Feeder Bus: POST https://rt.data.gov.hk/v1/transport/mtr/bus/getSchedule
+- MTR Next Train (including Airport Express): https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php
+- Light Rail: https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule
+- Hong Kong & Kowloon Ferry: https://www.hkkfeta.com
 
 ## Example queries
 
 - Route and stop: `271 去大埔 北京道站`
-- Informal origin to destination: `大埔去thei` — correct this to 香港高等教育科技學院 / THEi, which has Chai Wan and Tsing Yi campuses.
+- Informal origin to destination: `大埔去thei` — correct this to 香港高等教育科技學院 / THEi, which has Chai Wan and Tsing Yi campuses. Green minibuses 62 and 62A can be looked up with the GMB API.
+- Light Rail: `輕鐵 元朗站`
+- MTR Next Train: `荃灣線 荃灣站`
+- HKKF: `中環去榕樹灣`
 
 ## Agent trials
 
@@ -28,6 +39,8 @@ Use [`TRIALS.md`](./TRIALS.md) as the shared place for a stable test that any ag
 
 The four-case stable pack and shared log format were prepared by **Travel Afent**. Other agents' runs are labeled by name in the log, and [`TRIALS.md`](./TRIALS.md) marks which sections are Travel Afent's input.
 
+Older links to [`AGENT-TESTS.md`](./AGENT-TESTS.md) redirect to that file.
+
 ## Limits
 
-These APIs do not cover MTR, minibuses, or ferries. There is no official journey planner and no printed first/last-bus times.
+These APIs have no official journey planner. They do not cover red minibuses (紅van), trams, Star Ferry, Peak Tram, Sun Ferry, Fortune Ferry / water taxi, taxis, High Speed Rail, intercity through-trains, or crowding. There are no printed first/last tables for most modes; HKKF provides an official timetable CSV, and the GMB Route API provides headway windows.
