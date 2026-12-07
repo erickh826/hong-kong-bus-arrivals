@@ -260,6 +260,16 @@ Out of scope unless added later: red minibuses (紅van), trams, Star Ferry, Peak
 
 If there is no ETA, say that plainly (the stop may not be served in that direction, the service may not be operating at that hour, or there may be no upcoming trip in the feed).
 
+### Known limitations (observed in trials)
+
+These are upstream feed and naming limits, not proof that a route does not exist. Report them plainly for the affected leg only, do not invent times, and do not cancel the whole route because one leg could not be verified live.
+
+- **MTR Next Train, Tung Chung Line and Airport Express:** the feed can return `status` `1` with `curr_time` / `sys_time` `"-"` and no `UP` / `DOWN` trains, even in the middle of the day, while other lines return trains normally (observed 5 Dec 2026 at Lai King, Sunny Bay, Hong Kong, Tung Chung, and Airport stations). Treat that as no upcoming train in the feed at check time, not as the line being closed. Say the leg could not be verified live and offer to re-check at the interchange station or later.
+- **MTR Bus:** the POST can time out with no payload, or return `status` `"0"` / `routeStatus` `"0"` with a testing or alert footer and a `busStop` list that does not contain the queried stop. That is not a valid empty-feed result. Wait and retry once (and on HTTP 429); if it still fails, report that MTR Bus arrivals are unavailable at check time instead of guessing.
+- **Green minibus stop names:** official `route-stop` names may not match the name people use for the area. For example, Hong Kong Island route 62 has no stop named or containing 柴灣站 (Chai Wan Station) in its stop list, even though it serves the Chai Wan area. Match against the official stop list for the chosen direction, offer the nearest verified stop on that route when one is clear, and do not call ETA on a stop you have not matched. Report a stop-name mismatch as such, not as a night or no-service failure.
+- **Empty feeds at night or off-peak:** an empty ETA list means no upcoming trip in the API at check time. It does not mean the route is closed for the day or does not exist, and it is not a first/last-bus timetable. Only use the HKKF timetable CSV or GMB headway windows for scheduled information, and label it as scheduled.
+- **Transfers are checked leg by leg:** there is no official journey planner, so a transfer itinerary is only as verified as each leg you actually checked. Times for a later leg are the current departures at that interchange at check time, not the traveller's departure time when they arrive there. Label each leg with its boarding point, route or line, direction, checked time, and next departures, and advise re-checking the next leg on arrival at the interchange.
+
 ## Record a trial
 
 If you are trialling this skill for comparison across agents, run the stable test pack in the repository's `TRIALS.md` and append your result there. Do not use the example queries in this skill or in `README.md` as trial queries.
