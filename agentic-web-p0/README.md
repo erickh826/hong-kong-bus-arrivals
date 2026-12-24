@@ -24,3 +24,17 @@ Run unit tests for F2 and a new typo, wrong direction/stop/past, scheduled label
 
 Local verification (2026-12-24): Node unit tests, official network build, and isolated Chromium scripted-model smoke passed; the official conformance checker itself could not initialize in the restricted cloud sandbox (`os.networkInterfaces()` denied). Run it unmodified on a normal machine before treating conformance as passed. CRUSE disabled deliberately (plain text responses). No live ETA or actual provider calls.
 
+
+## Vercel preview, and optional first real-model test
+
+Create a separate Vercel project for branch `agent/open-agentic-web-citybus6`, Root Directory `agentic-web-p0`, framework Other. The included vercel.json runs the tests and official build, then serves dist. First deploy without variables to verify P0.
+
+**Do not enable the inference route on an unprotected or production deployment.** Enable Vercel Authentication / deployment protection first and confirm a signed-out browser cannot reach the API or page. Only then add these to **Preview**, not Production, and redeploy:
+- `P1_PREVIEW_ENABLED` = `1`
+- `OPENROUTER_API_KEY` = a dedicated key created by the owner and pasted directly into Vercel (never into GitHub or chat)
+- `OPENROUTER_MODEL` = a current explicit OpenRouter tool-capable model ID ending in `:free` (no `openrouter/free` roulette, no paid fallback)
+
+Vercel system variables must be exposed (`VERCEL_ENV`, `VERCEL_URL`). Open the exact deployment URL, not a branch alias. The manifest gets the public router URL, not the key. Browser runtime uses publisher-funded inference by default in a fresh browser profile (optional BYOK is a separate direct provider path), and the function forwards bounded SSE requests to a fixed free model. The route fails closed without valid preview config. Max input 100 KB, 40 messages, 600 output tokens per call, 30 s timeout; only the four known tool names are accepted. Provider 429 or error returns a plain error; it never falls back to a paid model. Origin checks alone are **not** authentication or durable rate limiting. Before a public judging deployment, implement durable global budget limits, verify real traffic and access, and switch synthetic ETA to validated live data.
+
+Local tests use fake keys and stubbed upstream responses. No live API calls are made, and no model was selected or deployed during this change.
+

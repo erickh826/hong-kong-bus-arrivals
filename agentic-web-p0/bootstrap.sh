@@ -13,5 +13,7 @@ mkdir -p dist/bridge
 cp -R site/. dist/
 cp -R .upstream/skills/agentify-website/runtime dist/
 cp .upstream/LICENSE dist/UPSTREAM-LICENSE.txt
+node scripts/configure-preview.mjs
 node .upstream/skills/agentify-website/scripts/build_network.mjs dist/transit.hocon --manifest dist/agent-manifest.json
+
 
