@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HK Transit · Route Checker</title><link rel="agent-manifest" href="./agent-manifest.json"><link rel="stylesheet" href="./style.css"></head>
+<body><main>
+<header><p class="eyebrow">HK TRANSIT / LAB 01</p><h1>One route. Verifiable answers.</h1><p>Citybus 6 · Central → Stanley Market</p><p class="notice"><strong>P0 synthetic replay.</strong> Not live travel advice. No model calls are made by the replay form.</p></header>
+<section class="card">
+<h2>Route replay</h2><form id="route-form">
+<label>Origin <input name="origin" value="Central Exchange Squre" required></label>
+<label>Destination <input name="destination" value="Stanly Market" required></label>
+<label>Travel intent <select name="mode"><option value="now">Now (synthetic)</option><option value="future">Future — route only</option></select></label>
+<label>Arrival scenario <select name="scenario"><option value="mixed">Mixed directions</option><option value="opposite">Opposite direction only</option><option value="empty">Empty feed</option><option value="failed">Feed failure</option></select></label>
+<button>Check route</button></form>
+<div id="result" role="status" aria-live="polite"></div>
+<details><summary>Action trace (replay)</summary><pre id="trace"></pre></details>
+<p class="small">Fixed historical route baseline: <a href="https://github.com/erickh826/hong-kong-bus-arrivals/blob/main/TRIALS.md">TRIALS.md F2</a>; arrival values are invented test fixtures, not real departures. Schema reference: <a href="https://data.gov.hk/en-data/dataset/ctb-eta-transport-realtime-eta">DATA.GOV.HK Citybus</a>.</p>
+</section>
+<section class="card" id="assistant"><h2>Browser Agent network</h2><p>The reference runtime uses two agents and read-only tools. The local conformance test scripts model responses. Live model chat is optional and requires your own configured provider; do not use it for zero-credit replay.</p><p id="assistant-status" role="status">Loading assistant…</p><div id="agent-app"></div><p class="small"><a href="./agent-manifest.json">Manifest</a> · <a href="./transit.network.json">Network JSON</a></p></section>
+</main><script type="module" src="./page.js"></script><script type="module" src="./site.js"></script></body></html>

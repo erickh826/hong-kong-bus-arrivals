@@ -1,0 +1,13 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {resolveRoute,getArrivals,runQuery,fixtureReader,FIXTURE} from "../site/transit.js";
+const q={origin:"Central Exchange Squre",destination:"Stanly Market",mode:"now"};
+const args={route:"6",direction:"outbound",stop:"001032",mode:"now"};
+test("F2 typo resolves correct route, direction, and stop order",()=>{const r=resolveRoute(q);assert.equal(r.ok,true);assert.equal(r.direction,"outbound");assert.deepEqual([r.boarding.id,r.boarding.seq,r.alighting.id,r.alighting.seq],["001032",1,"002281",36]);});
+test("mixed feed filters wrong direction, stop, and past; labels scheduled",async()=>{const r=await getArrivals(args);assert.equal(r.status,"arrivals");assert.deepEqual(r.arrivals.map(x=>[x.minutes,x.kind]),[[15,"synthetic_estimate"],[25,"synthetic_scheduled"]]);});
+test("opposite only and valid empty vs feed failure",async()=>{for(const s of ["opposite","empty"]) assert.equal((await getArrivals(args,fixtureReader(s))).status,"no_matches");assert.equal((await getArrivals(args,fixtureReader("failed"))).status,"feed_unavailable");});
+test("future mode performs zero arrival feed reads (both entry points)",async()=>{let reads=0;const spy=async()=>{reads++;return FIXTURE};let r=await runQuery({...q,mode:"future"},spy);assert.equal(r.route.ok,true);assert.equal(r.arrivals,null);assert.equal(r.trace.length,1);assert.equal((await getArrivals({...args,mode:"future"},spy)).status,"route_only");assert.equal(reads,0)});
+test("unsupported places and wrong direction never read feed",async()=>{let reads=0;const spy=async()=>{reads++;return FIXTURE};assert.equal((await runQuery({...q,destination:"Airport"},spy)).route.ok,false);assert.equal((await getArrivals({...args,direction:"inbound"},spy)).ok,false);assert.equal(reads,0)});
+test("both direct replay and tool wrappers use the same rules",async()=>{const {definitions}=await import("../site/site-actions.js");const tools=Object.fromEntries(definitions().map(x=>[x.name,x]));assert.equal(Object.values(tools).every(t=>t.effect==="read"),true);const route=tools.resolve_route.execute(q);const arrivals=await tools.get_arrivals.execute(args,{});assert.equal(route.boarding.id,"001032");assert.equal(arrivals.status,"arrivals");assert.equal(arrivals.arrivals.length,2);});
+test("bounded fuzzy search handles a new typo; reversed journey refuses",()=>{assert.equal(resolveRoute({origin:"Central Exchange Squar",destination:"Stanley Markat",mode:"now"}).ok,true);assert.equal(resolveRoute({origin:"Stanley Market",destination:"Central Exchange Square",mode:"now"}).ok,false);});
+
